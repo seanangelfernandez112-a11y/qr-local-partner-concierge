@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tanauan Local Concierge</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+</head>
+<body class="bg-slate-100 text-slate-800 font-sans antialiased min-h-screen pb-12">
+
+    <!-- Top Navigation / View Switcher -->
+    <header class="bg-slate-900 text-white sticky top-0 z-50 shadow-md">
+        <div class="max-w-6xl mx-auto px-4 py-3 flex flex-col md:flex-row justify-between items-center gap-3">
+            <div class="flex items-center gap-2">
+                <div class="bg-amber-500 text-slate-900 font-bold p-2 rounded-lg text-lg">
+                    <i class="fa-solid fa-concierge-bell"></i>
+                </div>
+                <div>
+                    <h1 class="font-bold text-lg leading-tight">Tanauan Local Concierge</h1>
+                    <p class="text-xs text-slate-400">Scan. Discover. Experience Tanauan.</p>
+                </div>
+            </div>
+            <nav class="flex bg-slate-800 p-1 rounded-xl text-sm border border-slate-700">
+                <button onclick="switchTab('guest')" id="btn-guest" class="px-4 py-2 rounded-lg font-medium transition bg-amber-500 text-slate-900 shadow">
+                    <i class="fa-solid fa-mobile-screen mr-1"></i> Guest QR App
+                </button>
+                <button onclick="switchTab('desk')" id="btn-desk" class="px-4 py-2 rounded-lg font-medium transition text-slate-300 hover:text-white">
+                    <i class="fa-solid fa-desktop mr-1"></i> Concierge Desk
+                </button>
+                <button onclick="switchTab('b2b')" id="btn-b2b" class="px-4 py-2 rounded-lg font-medium transition text-slate-300 hover:text-white">
+                    <i class="fa-solid fa-handshake mr-1"></i> Partner & Ecosystem
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <main class="max-w-6xl mx-auto px-4 py-6">
+
+        <!-- ================= GUEST QR APP VIEW ================= -->
+        <div id="view-guest" class="space-y-6">
+            <div class="bg-gradient-to-r from-amber-500 to-amber-600 rounded-2xl p-5 text-slate-900 shadow-md flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                <div>
+                    <span class="bg-slate-900 text-amber-400 text-xs font-bold px-2.5 py-1 rounded-full uppercase tracking-wider">Hotel Guest Portal</span>
+                    <h2 class="text-2xl font-black mt-1">Welcome to Tanauan!</h2>
+                    <p class="text-sm font-medium opacity-90">Connected via Room QR • Bravo Tanauan Hotel</p>
+                </div>
+                <div class="bg-white/90 backdrop-blur px-4 py-2 rounded-xl text-xs font-semibold shadow-sm flex items-center gap-2">
+                    <i class="fa-solid fa-qrcode text-amber-600 text-lg"></i>
+                    <span>Scan. Discover. Experience Tanauan.</span>
+                </div>
+            </div>
+
+            <!-- Categories Filter -->
+            <div class="flex gap-2 overflow-x-auto pb-2">
+                <button onclick="filterCategory('All')" class="cat-btn px-4 py-2 rounded-xl text-sm font-semibold bg-slate-900 text-white shrink-0 shadow-sm">All</button>
+                <button onclick="filterCategory('Food')" class="cat-btn px-4 py-2 rounded-xl text-sm font-semibold bg-white text-slate-700 hover:bg-slate-200 shrink-0 shadow-sm">Food & Cafes</button>
+                <button onclick="filterCategory('Attractions')" class="cat-btn px-4 py-2 rounded-xl text-sm font-semibold bg-white text-slate-700 hover:bg-slate-200 shrink-0 shadow-sm">Attractions</button>
+                <button onclick="filterCategory('Transportation')" class="cat-btn px-4 py-2 rounded-xl text-sm font-semibold bg-white text-slate-700 hover:bg-slate-200 shrink-0 shadow-sm">Transportation</button>
+                <button onclick="filterCategory('Local Products')" class="cat-btn px-4 py-2 rounded-xl text-sm font-semibold bg-white text-slate-700 hover:bg-slate-200 shrink-0 shadow-sm">Pasalubong</button>
+                <button onclick="filterCategory('Wellness')" class="cat-btn px-4 py-2 rounded-xl text-sm font-semibold bg-white text-slate-700 hover:bg-slate-200 shrink-0 shadow-sm">Wellness & Spa</button>
+            </div>
+
+            <!-- Listings Grid -->
+            <div id="guest-listings" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+
+            <!-- My Bookings Tracker -->
+            <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 mt-8">
+                <h3 class="font-bold text-lg text-slate-900 mb-3 flex items-center gap-2">
+                    <i class="fa-solid fa-ticket text-amber-500"></i> My Concierge Requests & Bookings
+                </h3>
+                <div id="guest-bookings-list" class="space-y-3">
+                    <p class="text-sm text-slate-500 italic">No active requests yet.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================= CONCIERGE DESK VIEW ================= -->
+        <div id="view-desk" class="hidden space-y-6">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200">
+                    <p class="text-xs text-slate-500 font-semibold uppercase">Pending Requests</p>
+                    <h3 id="stat-pending" class="text-2xl font-black text-amber-600 mt-1">0</h3>
+                </div>
+                <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200">
+                    <p class="text-xs text-slate-500 font-semibold uppercase">Confirmed Bookings</p>
+                    <h3 id="stat-confirmed" class="text-2xl font-black text-emerald-600 mt-1">0</h3>
+                </div>
+                <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200">
+                    <p class="text-xs text-slate-500 font-semibold uppercase">Active Tanauan Partners</p>
+                    <h3 id="stat-partners" class="text-2xl font-black text-slate-900 mt-1">0</h3>
+                </div>
+                <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200">
+                    <p class="text-xs text-slate-500 font-semibold uppercase">B2B Hotel Leads</p>
+                    <h3 id="stat-leads" class="text-2xl font-black text-indigo-600 mt-1">1</h3>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <div class="lg:col-span-2 bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
+                    <h3 class="font-bold text-lg text-slate-900 mb-4 flex items-center gap-2">
+                        <i class="fa-solid fa-list-check text-slate-900"></i> Incoming Guest Concierge Queue
+                    </h3>
+                    <div id="desk-queue-list" class="space-y-4"></div>
+                </div>
+
+                <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
+                    <h3 class="font-bold text-lg text-slate-900 mb-4 flex items-center gap-2">
+                        <i class="fa-solid fa-store text-amber-500"></i> Add Tanauan Partner
+                    </h3>
+                    <form id="add-partner-form" onsubmit="handleAddNewPartner(event)" class="space-y-3 text-sm">
+                        <div>
+                            <label class="block font-medium text-slate-700 mb-1">Business Name</label>
+                            <input type="text" id="p-name" required class="w-full px-3 py-2 border rounded-xl outline-none focus:ring-2 focus:ring-amber-500" placeholder="e.g. Pinky's Lomi">
+                        </div>
+                        <div>
+                            <label class="block font-medium text-slate-700 mb-1">Exact Location / Address</label>
+                            <input type="text" id="p-location" required class="w-full px-3 py-2 border rounded-xl outline-none focus:ring-2 focus:ring-amber-500" placeholder="e.g. Pres. Jose P. Laurel Hwy, Tanauan City, Batangas">
+                        </div>
+                        <div>
+                            <label class="block font-medium text-slate-700 mb-1">Saan Sasakay / Commute Guide</label>
+                            <input type="text" id="p-commute" required class="w-full px-3 py-2 border rounded-xl outline-none focus:ring-2 focus:ring-amber-500" placeholder="e.g. Sumakay ng tricycle sa harap ng hotel o jeep pa-Tanauan Proper">
+                        </div>
+                        <div>
+                            <label class="block font-medium text-slate-700 mb-1">Category</label>
+                            <select id="p-cat" class="w-full px-3 py-2 border rounded-xl outline-none focus:ring-2 focus:ring-amber-500">
+                                <option value="Food">Food & Cafes</option>
+                                <option value="Attractions">Attractions</option>
+                                <option value="Transportation">Transportation</option>
+                                <option value="Local Products">Local Products</option>
+                                <option value="Wellness">Wellness & Spa</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block font-medium text-slate-700 mb-1">Details / Tagline</label>
+                            <input type="text" id="p-desc" required class="w-full px-3 py-2 border rounded-xl outline-none focus:ring-2 focus:ring-amber-500" placeholder="e.g. Authentic Batangas Lomi">
+                        </div>
+                        <div>
+                            <label class="block font-medium text-slate-700 mb-1">Monetization Tier</label>
+                            <select id="p-tier" class="w-full px-3 py-2 border rounded-xl outline-none focus:ring-2 focus:ring-amber-500">
+                                <option value="Listing Fee (₱300/mo)">Listing Fee (₱300/mo)</option>
+                                <option value="Commission (10%)">Commission (10%)</option>
+                                <option value="Featured Listing (₱800/mo)">Featured Listing (₱800/mo)</option>
+                            </select>
+                        </div>
+                        <button type="submit" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-semibold py-2.5 rounded-xl transition shadow">
+                            Publish Partner
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================= B2B & ECOSYSTEM VIEW ================= -->
+        <div id="view-b2b" class="hidden space-y-6">
+            <div class="bg-slate-900 text-white rounded-2xl p-6 shadow-md">
+                <span class="bg-amber-500 text-slate-900 text-xs font-bold px-2.5 py-1 rounded-full uppercase tracking-wider">Business Model</span>
+                <h2 class="text-2xl font-bold mt-2">Bake your Network in Tanauan Hospitality</h2>
+                <p class="text-slate-300 text-sm mt-1 max-w-2xl">
+                    Unlike ordinary QR directories with static info, you operate as the guest's trusted local concierge linking partner hotels directly with vetted local service providers.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
+                    <h3 class="font-bold text-lg text-slate-900 mb-3"><i class="fa-solid fa-coins text-amber-500 mr-2"></i> Revenue Streams</h3>
+                    <ul class="space-y-3 text-sm text-slate-700">
+                        <li class="flex justify-between items-center border-b pb-2">
+                            <span><b>Option A:</b> Monthly Listing Fee</span>
+                            <span class="font-bold text-emerald-600">₱300 / mo</span>
+                        </li>
+                        <li class="flex justify-between items-center border-b pb-2">
+                            <span><b>Option B:</b> Referral Commission</span>
+                            <span class="font-bold text-emerald-600">10% per bill</span>
+                        </li>
+                        <li class="flex justify-between items-center border-b pb-2">
+                            <span><b>Option C:</b> Featured Top Placement</span>
+                            <span class="font-bold text-emerald-600">₱800 / mo</span>
+                        </li>
+                    </ul>
+                </div>
+
+                <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
+                    <h3 class="font-bold text-lg text-slate-900 mb-3"><i class="fa-solid fa-hotel text-indigo-600 mr-2"></i> Hotel Onboarding Inquiry</h3>
+                    <form onsubmit="handleB2BSubmit(event)" class="space-y-3 text-sm">
+                        <input type="text" placeholder="Hotel / Resort Name" required class="w-full px-3 py-2 border rounded-xl outline-none focus:ring-2 focus:ring-amber-500">
+                        <input type="text" placeholder="Contact Person & Position" required class="w-full px-3 py-2 border rounded-xl outline-none focus:ring-2 focus:ring-amber-500">
+                        <input type="text" placeholder="Number of Rooms" required class="w-full px-3 py-2 border rounded-xl outline-none focus:ring-2 focus:ring-amber-500">
+                        <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2.5 rounded-xl transition shadow">
+                            Request Partner Kit
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Booking Form Modal -->
+    <div id="booking-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center z-50 p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl">
+            <h3 id="modal-partner-title" class="text-xl font-bold text-slate-900 mb-1">Book / Request</h3>
+            <p id="modal-partner-location" class="text-xs text-slate-600 mb-4 flex items-center gap-1">
+                <i class="fa-solid fa-location-dot text-rose-600"></i> <span>Tanauan City, Batangas</span>
+            </p>
+            
+            <form onsubmit="submitBooking(event)" class="space-y-3 text-sm">
+                <input type="hidden" id="modal-partner-id">
+                <div>
+                    <label class="block font-medium text-slate-700 mb-1">Guest Name / Room</label>
+                    <input type="text" id="b-guest" required value="Maria (Room 204)" class="w-full px-3 py-2 border rounded-xl outline-none focus:ring-2 focus:ring-amber-500">
+                </div>
+                <div>
+                    <label class="block font-medium text-slate-700 mb-1">What do you need?</label>
+                    <textarea id="b-notes" rows="2" required class="w-full px-3 py-2 border rounded-xl outline-none focus:ring-2 focus:ring-amber-500" placeholder="e.g. Table for 4 tonight at 7 PM"></textarea>
+                </div>
+                <div class="flex gap-2 pt-2">
+                    <button type="button" onclick="closeModal()" class="w-1/2 bg-slate-200 hover:bg-slate-300 text-slate-800 font-semibold py-2.5 rounded-xl transition">Cancel</button>
+                    <button type="submit" class="w-1/2 bg-amber-500 hover:bg-amber-600 text-slate-900 font-semibold py-2.5 rounded-xl transition shadow">Confirm Request</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Booking Confirmation & Commute Guide Modal -->
+    <div id="confirmation-modal" class="fixed inset-0 bg-slate-900/70 backdrop-blur-sm hidden items-center justify-center z-50 p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-emerald-100">
+            <div class="flex items-center gap-3 mb-4">
+                <div class="w-11 h-11 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center text-xl shrink-0">
+                    <i class="fa-solid fa-circle-check"></i>
+                </div>
+                <div>
+                    <span class="text-[11px] font-bold uppercase tracking-wider bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full">Booking Confirmed</span>
+                    <h3 id="conf-ref" class="text-lg font-black text-slate-900 mt-0.5">Ref #TLC-0000</h3>
+                </div>
+            </div>
+
+            <div class="bg-slate-50 rounded-xl p-4 border border-slate-200 space-y-3 text-sm mb-4">
+                <div>
+                    <p class="text-xs text-slate-500 font-semibold uppercase">Partner / Destination</p>
+                    <p id="conf-partner" class="font-bold text-slate-900 text-base"></p>
+                </div>
+
+                <div class="bg-white rounded-lg p-3 border border-slate-200">
+                    <p class="text-xs text-slate-500 font-semibold uppercase">Saan Ang Location</p>
+                    <p class="font-semibold text-slate-800 flex items-start gap-1.5 mt-0.5">
+                        <i class="fa-solid fa-location-dot text-rose-600 mt-1"></i>
+                        <span id="conf-location-text"></span>
+                    </p>
+                </div>
+
+                <div class="bg-amber-50 rounded-lg p-3 border border-amber-200">
+                    <p class="text-xs text-amber-900 font-bold uppercase">Saan Sasakay / Paano Pupuntahan</p>
+                    <p class="font-medium text-slate-800 flex items-start gap-1.5 mt-0.5">
+                        <i class="fa-solid fa-van-shuttle text-amber-700 mt-1"></i>
+                        <span id="conf-commute-text"></span>
+                    </p>
+                </div>
+
+                <div class="grid grid-cols-2 gap-2 pt-1 border-t border-slate-200">
+                    <div>
+                        <p class="text-xs text-slate-500">Guest</p>
+                        <p id="conf-guest" class="font-semibold text-slate-800"></p>
+                    </div>
+                    <div>
+                        <p class="text-xs text-slate-500">Request Details</p>
+                        <p id="conf-notes" class="font-semibold text-slate-800"></p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex flex-col sm:flex-row gap-2">
+                <a id="conf-map-link" href="#" target="_blank" rel="noopener noreferrer" class="w-full sm:w-1/2 bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2.5 px-3 rounded-xl transition text-sm text-center flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-map-location-dot"></i> Open in Maps
+                </a>
+                <button type="button" onclick="closeConfirmationModal()" class="w-full sm:w-1/2 bg-slate-900 hover:bg-slate-800 text-white font-semibold py-2.5 px-3 rounded-xl transition text-sm">
+                    Done
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const DEFAULT_PARTNERS = [
+            {
+                id: 1,
+                name: "Fely's Lomi Haus",
+                location: "Tanauan City, Batangas",
+                commute: "Sumakay ng tricycle sa hotel drop-off/pickup point o jeep along Pres. Jose P. Laurel Hwy papuntang Tanauan City Proper.",
+                mapQuery: "Fely's Lomi Haus, Tanauan City, Batangas",
+                category: "Food",
+                desc: "Authentic Batangas lomi noodles & traditional merienda favorites",
+                price: "₱₱",
+                tier: "Featured Listing (₱800/mo)"
+            },
+            {
+                id: 2,
+                name: "Bella Cafe",
+                location: "Brgy. Darasa, Tanauan City, Batangas",
+                commute: "Sumakay ng tricycle sa labas ng hotel o jeep/bus along Laurel Hwy sa Brgy. Darasa.",
+                mapQuery: "Bella Cafe, Darasa, Tanauan City, Batangas",
+                category: "Food",
+                desc: "Cozy local coffee shop serving specialty coffee, pastries, and comfort food",
+                price: "₱₱",
+                tier: "Listing Fee (₱300/mo)"
+            },
+            {
+                id: 3,
+                name: "Apolinario Mabini Shrine",
+                location: "Mabini Ave, Brgy. Talaga, Tanauan City, Batangas",
+                commute: "Mag-book ng vetted tricycle sa Concierge Desk o sumakay ng tricycle papuntang Brgy. Talaga / Mabini Shrine.",
+                mapQuery: "Apolinario Mabini Shrine, Mabini Ave, Tanauan City, Batangas",
+                category: "Attractions",
+                desc: "National shrine and museum honoring the birthplace of Apolinario Mabini",
+                price: "Free",
+                tier: "Featured Listing (₱800/mo)"
+            },
+            {
+                id: 4,
+                name: "Tanauan City Proper Tricycle & Transport Desk",
+                location: "Pickup at Bravo Tanauan Hotel, Tanauan City, Batangas",
+                commute: "Diretso sa Hotel Lobby / Entrance pickup area; abangan ang naka-assign na vetted tricycle o service.",
+                mapQuery: "Bravo Tanauan Hotel, Tanauan City, Batangas",
+                category: "Transportation",
+                desc: "Vetted point-to-point local tricycle and private van transfers within Tanauan",
+                price: "₱50+",
+                tier: "Commission (10%)"
+            },
+            {
+                id: 5,
+                name: "Pasalubong & Sari Sari Store (Laurel Hwy)",
+                location: "Pres. Jose P. Laurel Hwy, Brgy. III, Tanauan City, Batangas",
+                commute: "Sumakay ng tricycle o jeep along Pres. Jose P. Laurel Hwy papuntang Brgy. III.",
+                mapQuery: "Pasalubong & Sari Sari Store, President Jose P. Laurel Hwy, Barangay III, Tanauan City, Batangas",
+                category: "Local Products",
+                desc: "Batangas tablea, kapeng barako beans, panucha, and local delicacies",
+                price: "₱₱",
+                tier: "Listing Fee (₱300/mo)"
+            },
+            {
+                id: 6,
+                name: "Español Wellness Hub – Tanauan City Branch",
+                location: "Pres. Jose P. Laurel Hwy, Poblacion Brgy. 4, Tanauan City, Batangas",
+                commute: "Sumakay ng tricycle o jeep along Laurel Hwy papuntang Poblacion Brgy. 4.",
+                mapQuery: "Español Wellness Hub, Poblacion Barangay 4, Tanauan City, Batangas",
+                category: "Wellness",
+                desc: "Full-body massage, foot reflexology, and relaxing spa treatments",
+                price: "₱₱₱",
+                tier: "Commission (10%)"
+            }
+        ];
+
+        const DATA_VERSION = 'v3_commute_confirmed';
+        if (localStorage.getItem('tanauan_data_version') !== DATA_VERSION) {
+            localStorage.setItem('tanauan_partners', JSON.stringify(DEFAULT_PARTNERS));
+            localStorage.removeItem('tanauan_bookings');
+            localStorage.setItem('tanauan_data_version', DATA_VERSION);
+        }
+
+        let partners = JSON.parse(localStorage.getItem('tanauan_partners')) || DEFAULT_PARTNERS;
+
+        let bookings = JSON.parse(localStorage.getItem('tanauan_bookings')) || [
+            {
+                id: 101,
+                partnerName: "Fely's Lomi Haus",
+                location: "Tanauan City, Batangas",
+                commute: "Sumakay ng tricycle sa hotel pickup point o jeep along Pres. Jose P. Laurel Hwy papuntang Tanauan City Proper.",
+                mapQuery: "Fely's Lomi Haus, Tanauan City, Batangas",
+                guest: "Maria (Room 204)",
+                notes: "Lomi order & table for 4 at 6:30 PM",
+                status: "Pending Desk Review",
+                date: "Today, 6:15 PM"
+            }
+        ];
+
+        let currentFilter = 'All';
+
+        function getMapsUrl(queryText) {
+            return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(queryText)}`;
+        }
+
+        function switchTab(tab) {
+            ['guest', 'desk', 'b2b'].forEach(t => {
+                document.getElementById('view-' + t).classList.add('hidden');
+                document.getElementById('btn-' + t).className = "px-4 py-2 rounded-lg font-medium transition text-slate-300 hover:text-white";
+            });
+            document.getElementById('view-' + tab).classList.remove('hidden');
+            document.getElementById('btn-' + tab).className = "px-4 py-2 rounded-lg font-medium transition bg-amber-500 text-slate-900 shadow";
+            if(tab === 'desk') updateDeskStats();
+        }
+
+        function filterCategory(cat) {
+            currentFilter = cat;
+            renderGuestListings();
+        }
+
+        function renderGuestListings() {
+            const container = document.getElementById('guest-listings');
+            container.innerHTML = '';
+            const filtered = currentFilter === 'All' ? partners : partners.filter(p => p.category === currentFilter);
+            
+            filtered.forEach(p => {
+                const loc = p.location || "Tanauan City, Batangas";
+                const commute = p.commute || "Sumakay ng tricycle o jeep papuntang " + loc;
+                const mapQuery = p.mapQuery || `${p.name}, ${loc}`;
+                container.innerHTML += `
+                    <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 flex flex-col justify-between hover:shadow-md transition">
+                        <div>
+                            <div class="flex justify-between items-start mb-2">
+                                <span class="bg-amber-100 text-amber-800 text-xs font-bold px-2.5 py-0.5 rounded-full">${p.category}</span>
+                                <span class="text-xs font-semibold text-slate-400">${p.price}</span>
+                            </div>
+                            <h4 class="font-bold text-lg text-slate-900 mb-1">${p.name}</h4>
+                            <a href="${getMapsUrl(mapQuery)}" target="_blank" rel="noopener noreferrer" class="text-xs text-blue-700 hover:underline mb-1.5 flex items-start gap-1">
+                                <i class="fa-solid fa-location-dot text-rose-600 mt-0.5"></i>
+                                <span>${loc}</span>
+                            </a>
+                            <p class="text-xs text-slate-600 mb-3 flex items-start gap-1">
+                                <i class="fa-solid fa-van-shuttle text-amber-600 mt-0.5"></i>
+                                <span>${commute}</span>
+                            </p>
+                            <p class="text-sm text-slate-600 mb-4">${p.desc}</p>
+                        </div>
+                        <button onclick="openBookingModal(${p.id})" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-semibold py-2.5 rounded-xl transition text-sm flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-calendar-check text-amber-400"></i> Book / Request Through Us
+                        </button>
+                    </div>
+                `;
+            });
+        }
+
+        function renderGuestBookings() {
+            const container = document.getElementById('guest-bookings-list');
+            if(bookings.length === 0) {
+                container.innerHTML = `<p class="text-sm text-slate-500 italic">No active requests yet.</p>`;
+                return;
+            }
+            container.innerHTML = '';
+            bookings.forEach(b => {
+                const loc = b.location || "Tanauan City, Batangas";
+                const commute = b.commute || "Sumakay ng tricycle o jeep papuntang " + loc;
+                const mapQuery = b.mapQuery || `${b.partnerName}, ${loc}`;
+                const isConfirmed = b.status === 'Confirmed';
+                let badgeColor = isConfirmed ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800';
+                container.innerHTML += `
+                    <div class="p-3.5 bg-slate-50 rounded-xl border border-slate-200 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 text-sm">
+                        <div>
+                            <div class="flex items-center gap-2 flex-wrap">
+                                <span class="font-bold text-slate-900">${b.partnerName}</span>
+                                <span class="text-xs text-slate-400">#TLC-${String(b.id).slice(-4)}</span>
+                            </div>
+                            <p class="text-xs text-slate-700 mt-0.5"><i class="fa-solid fa-location-dot text-rose-600 mr-1"></i><b>Location:</b> ${loc}</p>
+                            ${isConfirmed ? `<p class="text-xs text-amber-900 mt-0.5"><i class="fa-solid fa-van-shuttle text-amber-700 mr-1"></i><b>Saan sasakay:</b> ${commute}</p>` : ''}
+                            <p class="text-xs text-slate-600 mt-0.5">${b.notes} • <span class="italic">${b.date}</span></p>
+                        </div>
+                        <div class="flex items-center gap-2 shrink-0">
+                            <a href="${getMapsUrl(mapQuery)}" target="_blank" rel="noopener noreferrer" class="text-xs font-semibold text-blue-600 hover:underline px-2 py-1">
+                                Maps
+                            </a>
+                            <span class="px-2.5 py-1 rounded-full text-xs font-bold ${badgeColor}">${b.status}</span>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        function openBookingModal(id) {
+            const partner = partners.find(p => p.id == id);
+            if (!partner) return;
+            document.getElementById('modal-partner-id').value = partner.id;
+            document.getElementById('modal-partner-title').innerText = "Request: " + partner.name;
+            document.getElementById('modal-partner-location').innerHTML = `<i class="fa-solid fa-location-dot text-rose-600"></i> <span>${partner.location || "Tanauan City, Batangas"}</span>`;
+            document.getElementById('booking-modal').classList.remove('hidden');
+            document.getElementById('booking-modal').classList.add('flex');
+        }
+
+        function closeModal() {
+            document.getElementById('booking-modal').classList.add('hidden');
+            document.getElementById('booking-modal').classList.remove('flex');
+        }
+
+        function openConfirmationModal(booking) {
+            const loc = booking.location || "Tanauan City, Batangas";
+            const commute = booking.commute || "Sumakay ng tricycle o jeep papuntang " + loc;
+            const mapQuery = booking.mapQuery || `${booking.partnerName}, ${loc}`;
+
+            document.getElementById('conf-ref').innerText = `Ref #TLC-${String(booking.id).slice(-4)}`;
+            document.getElementById('conf-partner').innerText = booking.partnerName;
+            document.getElementById('conf-location-text').innerText = loc;
+            document.getElementById('conf-commute-text').innerText = commute;
+            document.getElementById('conf-guest').innerText = booking.guest;
+            document.getElementById('conf-notes').innerText = booking.notes || "Concierge assistance";
+            document.getElementById('conf-map-link').href = getMapsUrl(mapQuery);
+
+            document.getElementById('confirmation-modal').classList.remove('hidden');
+            document.getElementById('confirmation-modal').classList.add('flex');
+        }
+
+        function closeConfirmationModal() {
+            document.getElementById('confirmation-modal').classList.add('hidden');
+            document.getElementById('confirmation-modal').classList.remove('flex');
+        }
+
+        function submitBooking(e) {
+            e.preventDefault();
+            const partnerId = document.getElementById('modal-partner-id').value;
+            const partner = partners.find(p => p.id == partnerId);
+            const location = partner?.location || "Tanauan City, Batangas";
+            const commute = partner?.commute || "Sumakay ng tricycle o jeep papuntang " + location;
+            const mapQuery = partner?.mapQuery || `${partner?.name || "Tanauan"}, ${location}`;
+
+            const newBooking = {
+                id: Date.now(),
+                partnerName: partner ? partner.name : "Tanauan Partner",
+                location: location,
+                commute: commute,
+                mapQuery: mapQuery,
+                guest: document.getElementById('b-guest').value,
+                notes: document.getElementById('b-notes').value || "Concierge assistance",
+                status: "Pending Desk Review",
+                date: "Just now"
+            };
+
+            bookings.unshift(newBooking);
+            localStorage.setItem('tanauan_bookings', JSON.stringify(bookings));
+            closeModal();
+            renderGuestBookings();
+            alert("Request sent to Concierge Desk! Once confirmed in Concierge Desk, location at sakayan guide will appear.");
+        }
+
+        function updateDeskStats() {
+            document.getElementById('stat-pending').innerText = bookings.filter(b => b.status.includes("Pending") || b.status === "Coordinating").length;
+            document.getElementById('stat-confirmed').innerText = bookings.filter(b => b.status === 'Confirmed').length;
+            document.getElementById('stat-partners').innerText = partners.length;
+
+            const queueContainer = document.getElementById('desk-queue-list');
+            queueContainer.innerHTML = '';
+            bookings.forEach(b => {
+                const loc = b.location || "Tanauan City, Batangas";
+                const commute = b.commute || "Sumakay ng tricycle o jeep papuntang " + loc;
+                queueContainer.innerHTML += `
+                    <div class="p-4 bg-slate-50 rounded-xl border border-slate-200 flex flex-col md:flex-row justify-between items-start md:items-center gap-3 text-sm">
+                        <div>
+                            <span class="bg-amber-500 text-slate-900 text-xs font-bold px-2 py-0.5 rounded">${b.guest}</span>
+                            <h4 class="font-bold text-slate-900 mt-1">${b.partnerName}</h4>
+                            <p class="text-xs text-slate-600 mt-0.5"><i class="fa-solid fa-location-dot text-rose-600 mr-1"></i><b>Location:</b> ${loc}</p>
+                            <p class="text-xs text-slate-600 mt-0.5"><i class="fa-solid fa-van-shuttle text-amber-700 mr-1"></i><b>Sasakyan:</b> ${commute}</p>
+                            <p class="text-xs text-slate-500 mt-0.5">${b.notes}</p>
+                        </div>
+                        <div class="flex items-center gap-2 shrink-0">
+                            <span class="text-xs font-semibold px-2.5 py-1 rounded bg-slate-200">${b.status}</span>
+                            <button onclick="updateBookingStatus(${b.id}, 'Coordinating')" class="bg-blue-600 hover:bg-blue-700 text-white text-xs px-3 py-1.5 rounded-lg">Coordinate</button>
+                            <button onclick="updateBookingStatus(${b.id}, 'Confirmed')" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs px-3 py-1.5 rounded-lg font-semibold">Confirm</button>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        function updateBookingStatus(id, newStatus) {
+            let confirmedBooking = null;
+            bookings = bookings.map(b => {
+                if (b.id === id) {
+                    const updated = { ...b, status: newStatus };
+                    if (newStatus === 'Confirmed') confirmedBooking = updated;
+                    return updated;
+                }
+                return b;
+            });
+            localStorage.setItem('tanauan_bookings', JSON.stringify(bookings));
+            updateDeskStats();
+            renderGuestBookings();
+
+            if (confirmedBooking) {
+                openConfirmationModal(confirmedBooking);
+            }
+        }
+
+        function handleAddNewPartner(e) {
+            e.preventDefault();
+            const name = document.getElementById('p-name').value;
+            const loc = document.getElementById('p-location').value;
+            const commute = document.getElementById('p-commute').value;
+            partners.push({
+                id: Date.now(),
+                name: name,
+                location: loc,
+                commute: commute,
+                mapQuery: `${name}, ${loc}`,
+                category: document.getElementById('p-cat').value,
+                desc: document.getElementById('p-desc').value,
+                price: "₱₱",
+                tier: document.getElementById('p-tier').value
+            });
+            localStorage.setItem('tanauan_partners', JSON.stringify(partners));
+            document.getElementById('add-partner-form').reset();
+            renderGuestListings();
+            updateDeskStats();
+            alert("New Tanauan partner published successfully!");
+        }
+
+        function handleB2BSubmit(e) {
+            e.preventDefault();
+            alert("Thank you! Hotel onboarding kit sent.");
+            e.target.reset();
+        }
+
+        renderGuestListings();
+        renderGuestBookings();
+    </script>
+</body>
+</html>
